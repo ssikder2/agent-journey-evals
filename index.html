@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Handoff Lab · eval playground for a returns agent</title>
+  <meta name="description" content="Run scripted customer conversations against a returns-and-refunds agent, edit its policy, and see which scenarios start or stop passing.">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Plain scripts in dependency order; "defer" runs them after the page is parsed. -->
+  <script defer src="js/data.js"></script>
+  <script defer src="js/policy.js"></script>
+  <script defer src="js/tools.js"></script>
+  <script defer src="js/agent.js"></script>
+  <script defer src="js/evals.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <h1>Handoff Lab</h1>
+      <p class="tagline">Test a returns-and-refunds agent against scripted customer conversations, change its policy, and see what breaks. Inspired by problems in customer-service AI agents.</p>
+      <p class="store-note">Sample store: <strong>Northpine Outfitters</strong> (fictional). “Today” in the demo is June 15, 2026.</p>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <aside class="panel policy-panel">
+      <h2>Policy</h2>
+      <form id="policy-form">
+        <label class="field">Return window (days)
+          <input type="number" name="returnWindowDays" min="0" step="1">
+        </label>
+        <label class="field">Store-credit extra days after the window
+          <input type="number" name="storeCreditExtraDays" min="0" step="1">
+        </label>
+        <label class="field">Refunds over this amount need a human ($)
+          <input type="number" name="refundApprovalLimit" min="0" step="1">
+        </label>
+        <label class="field">Failed order lookups before handoff
+          <input type="number" name="maxLookupAttempts" min="1" step="1">
+        </label>
+        <fieldset class="field">
+          <legend>Final-sale categories</legend>
+          <div id="final-sale-categories" class="check-grid"></div>
+        </fieldset>
+        <label class="check">
+          <input type="checkbox" name="handoffOnRequest"> Hand off right away when a customer asks for a person
+        </label>
+        <div class="actions">
+          <button type="submit" class="primary">Run eval suite</button>
+          <button type="button" id="reset-policy">Reset to shipped policy</button>
+        </div>
+      </form>
+      <h3>Try a change</h3>
+      <p class="muted small">Each preset starts from the shipped policy and reruns the suite.</p>
+      <div id="presets" class="presets"></div>
+    </aside>
+
+    <section class="panel results-panel">
+      <h2>Eval results</h2>
+      <div id="summary" class="summary"></div>
+      <div id="policy-changes" class="policy-changes"></div>
+      <div class="table-scroll">
+        <table id="results-table">
+          <thead>
+            <tr><th>Scenario</th><th>Expected</th><th>Before</th><th>After</th><th>Change</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="muted small">Select a row to see its conversation trace.</p>
+    </section>
+
+    <section class="panel full trace-panel" aria-live="polite">
+      <div class="trace-header">
+        <div>
+          <h2>Conversation trace</h2>
+          <p id="trace-title" class="trace-title"></p>
+        </div>
+        <div class="trace-controls">
+          <button type="button" id="trace-prev">◀ Prev</button>
+          <span id="trace-counter" class="muted"></span>
+          <button type="button" id="trace-next">Next ▶</button>
+          <button type="button" id="trace-all">Show all</button>
+        </div>
+      </div>
+      <ol id="trace" class="trace"></ol>
+      <p id="trace-outcome" class="trace-outcome"></p>
+    </section>
+
+    <section class="panel full">
+      <details>
+        <summary>Sample orders (12 orders, fictional)</summary>
+        <div class="table-scroll">
+          <table id="orders-table">
+            <thead>
+              <tr><th>Order</th><th>Customer</th><th>Purchased</th><th>Item</th><th>Category</th><th class="num">Price</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a href="https://github.com/ssikder2/agent-journey-evals">Built by Shams Sikder with Claude Code</a>
+  </footer>
+</body>
+</html>
